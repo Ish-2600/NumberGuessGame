@@ -4,8 +4,10 @@
 #include <time.h>
 
 //Constants
+#define DEFAULT_MAX 10
 #define ABSOLUTE_MAX 100 // max number in guessing game
 #define MAX_GAMES 100 // max allowed games
+#define SAVE_FILE "save_user_max_number.txt"
 
 /*
 Number Guessing Game
@@ -23,15 +25,23 @@ Number Guessing Game
 */
 
 int main(int argc, char *argv[]) {
-    int choice;
-    int maxNumber = 10;
-    int newMax;
+    int maxNumber = DEFAULT_MAX;
     int secretNumber;
-    int guess;
     int totalGames = 0;
     int gameResults[MAX_GAMES];
     int guessCounts[MAX_GAMES];
+    int menuChoice;
+    int guess;
     char input[50];
+    FILE *file;
+
+    file = fopen(SAVE_FILE, "r");
+    if (file != NULL) {
+        if (fscanf(file, "%d", &maxNumber) != 1 || maxNumber < 1 || maxNumber > ABSOLUTE_MAX) {
+            maxNumber = DEFAULT_MAX;
+        }
+        fclose(file);
+    }
 
     srand((unsigned int)time(NULL));
 
@@ -42,25 +52,39 @@ int main(int argc, char *argv[]) {
         printf("Press 2 to change the max number\n");
         printf("Press 3 to quit\n");
         printf("Enter your choice: ");
-        scanf("%d", &choice);
-        getchar();
 
-        if (choice == 1) {
+        if (fgets(input, sizeof(input), stdin) == NULL) {
+            printf("Input error.\n");
+            continue;
+        }
+
+        menuChoice = atoi(input);
+
+        if (menuChoice == 1) {
             int guessCount = 0;
             secretNumber = (rand() % maxNumber) + 1;
-            printf("Guess a number between 1 and %d\n", maxNumber);
-            printf("Enter q to quit this game.\n");
+
+            printf("\nI picked a number between 1 and %d.\n", maxNumber);
+            printf("Enter q to quit this game and return to the menu.\n");
 
             while (1) {
                 printf("Enter your guess: ");
-                fgets(input, sizeof(input), stdin);
+
+                if (fgets(input, sizeof(input), stdin) == NULL) {
+                    printf("Input error.\n");
+                    continue;
+                }
+
                 input[strcspn(input, "\n")] = '\0';
 
                 if (strcmp(input, "q") == 0 || strcmp(input, "Q") == 0) {
                     printf("You quit this game.\n");
-                    gameResults[totalGames] = 0;
-                    guessCounts[totalGames] = guessCount;
-                    totalGames++;
+
+                    if (totalGames < MAX_GAMES) {
+                        gameResults[totalGames] = 0;
+                        guessCounts[totalGames] = guessCount;
+                        totalGames++;
+                    }
                     break;
                 }
 
@@ -79,16 +103,27 @@ int main(int argc, char *argv[]) {
                     printf("Too high.\n");
                 } else {
                     printf("You won in %d guess(es)!\n", guessCount);
-                    gameResults[totalGames] = 1;
-                    guessCounts[totalGames] = guessCount;
-                    totalGames++;
+
+                    if (totalGames < MAX_GAMES) {
+                        gameResults[totalGames] = 1;
+                        guessCounts[totalGames] = guessCount;
+                        totalGames++;
+                    }
                     break;
                 }
             }
-        } else if (choice == 2) {
+        } else if (menuChoice == 2) {
+            int newMax;
+
             printf("The highest max number you can set is %d.\n", ABSOLUTE_MAX);
             printf("Enter a new max number: ");
-            scanf("%d", &newMax);
+
+            if (fgets(input, sizeof(input), stdin) == NULL) {
+                printf("Input error.\n");
+                continue;
+            }
+
+            newMax = atoi(input);
 
             if (newMax < 1) {
                 printf("Max number cannot be negative or zero.\n");
@@ -96,11 +131,18 @@ int main(int argc, char *argv[]) {
                 printf("Max number cannot be greater than %d.\n", ABSOLUTE_MAX);
             } else {
                 maxNumber = newMax;
+
+                file = fopen(SAVE_FILE, "w");
+                if (file != NULL) {
+                    fprintf(file, "%d\n", maxNumber);
+                    fclose(file);
+                }
+
                 printf("Max number changed to %d.\n", maxNumber);
             }
-            getchar();
-        } else if (choice == 3) {
+        } else if (menuChoice == 3) {
             int i;
+
             printf("\nThank you for playing!\n");
             printf("Game results:\n");
 
@@ -118,9 +160,8 @@ int main(int argc, char *argv[]) {
 
             break;
         } else {
-            printf("Invalid choice.\n");
+            printf("Invalid choice. Please enter 1, 2, or 3.\n");
         }
     }
-
     return 0;
 }
