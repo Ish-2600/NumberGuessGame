@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 //Constants
@@ -26,6 +27,7 @@ int main(int argc, char *argv[]) {
     int newMax;
     int secretNumber;
     int guess;
+    char input[50];
 
     srand((unsigned int)time(NULL));
 
@@ -37,18 +39,31 @@ int main(int argc, char *argv[]) {
         printf("Press 3 to quit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
+        getchar();
 
         if (choice == 1) {
             secretNumber = (rand() % maxNumber) + 1;
-            printf("Guess a number between 1 and %d: ", maxNumber);
+            printf("Guess a number between 1 and %d\n", maxNumber);
+            printf("Enter q to quit this game.\n");
 
             while (1) {
-                scanf("%d", &guess);
+                printf("Enter your guess: ");
+                fgets(input, sizeof(input), stdin);
+                input[strcspn(input, "\n")] = '\0';
 
-                if (guess < secretNumber) {
-                    printf("Too low. Guess again: ");
+                if (strcmp(input, "q") == 0 || strcmp(input, "Q") == 0) {
+                    printf("You quit this game.\n");
+                    break;
+                }
+
+                guess = atoi(input);
+
+                if (guess < 1 || guess > maxNumber) {
+                    printf("Please enter a number between 1 and %d.\n", maxNumber);
+                } else if (guess < secretNumber) {
+                    printf("Too low.\n");
                 } else if (guess > secretNumber) {
-                    printf("Too high. Guess again: ");
+                    printf("Too high.\n");
                 } else {
                     printf("You won!\n");
                     break;
@@ -67,6 +82,7 @@ int main(int argc, char *argv[]) {
                 maxNumber = newMax;
                 printf("Max number changed to %d.\n", maxNumber);
             }
+            getchar();
         } else if (choice == 3) {
             printf("Thank you for playing!\n");
             break;
