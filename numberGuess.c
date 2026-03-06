@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 /*
 Number Guessing Game
@@ -18,6 +19,11 @@ Number Guessing Game
 
 int main(int argc, char *argv[]) {
     int choice;
+    int maxNumber = 10;
+    int secretNumber;
+    int guess;
+
+    srand((unsigned int)time(NULL));
 
     while (1) {
         printf("\n--- Number Guess Game ---\n");
@@ -28,7 +34,21 @@ int main(int argc, char *argv[]) {
         scanf("%d", &choice);
 
         if (choice == 1) {
-            printf("You chose to play a game.\n");
+            secretNumber = (rand() % maxNumber) + 1;
+            printf("Guess a number between 1 and %d: ", maxNumber);
+
+            while (1) {
+                scanf("%d", &guess);
+
+                if (guess < secretNumber) {
+                    printf("Too low. Guess again: ");
+                } else if (guess > secretNumber) {
+                    printf("Too high. Guess again: ");
+                } else {
+                    printf("You won!\n");
+                    break;
+                }
+            }
         } else if (choice == 2) {
             printf("You chose to change the max number.\n");
         } else if (choice == 3) {
