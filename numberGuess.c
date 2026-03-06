@@ -5,6 +5,7 @@
 
 //Constants
 #define ABSOLUTE_MAX 100 // max number in guessing game
+#define MAX_GAMES 100 // max allowed games
 
 /*
 Number Guessing Game
@@ -27,6 +28,9 @@ int main(int argc, char *argv[]) {
     int newMax;
     int secretNumber;
     int guess;
+    int totalGames = 0;
+    int gameResults[MAX_GAMES];
+    int guessCounts[MAX_GAMES];
     char input[50];
 
     srand((unsigned int)time(NULL));
@@ -42,6 +46,7 @@ int main(int argc, char *argv[]) {
         getchar();
 
         if (choice == 1) {
+            int guessCount = 0;
             secretNumber = (rand() % maxNumber) + 1;
             printf("Guess a number between 1 and %d\n", maxNumber);
             printf("Enter q to quit this game.\n");
@@ -53,6 +58,9 @@ int main(int argc, char *argv[]) {
 
                 if (strcmp(input, "q") == 0 || strcmp(input, "Q") == 0) {
                     printf("You quit this game.\n");
+                    gameResults[totalGames] = 0;
+                    guessCounts[totalGames] = guessCount;
+                    totalGames++;
                     break;
                 }
 
@@ -60,12 +68,20 @@ int main(int argc, char *argv[]) {
 
                 if (guess < 1 || guess > maxNumber) {
                     printf("Please enter a number between 1 and %d.\n", maxNumber);
-                } else if (guess < secretNumber) {
+                    continue;
+                }
+
+                guessCount++;
+
+                if (guess < secretNumber) {
                     printf("Too low.\n");
                 } else if (guess > secretNumber) {
                     printf("Too high.\n");
                 } else {
-                    printf("You won!\n");
+                    printf("You won in %d guess(es)!\n", guessCount);
+                    gameResults[totalGames] = 1;
+                    guessCounts[totalGames] = guessCount;
+                    totalGames++;
                     break;
                 }
             }
@@ -84,7 +100,22 @@ int main(int argc, char *argv[]) {
             }
             getchar();
         } else if (choice == 3) {
-            printf("Thank you for playing!\n");
+            int i;
+            printf("\nThank you for playing!\n");
+            printf("Game results:\n");
+
+            if (totalGames == 0) {
+                printf("No games were played.\n");
+            } else {
+                for (i = 0; i < totalGames; i++) {
+                    if (gameResults[i] == 1) {
+                        printf("Game %d: Won in %d guess(es)\n", i + 1, guessCounts[i]);
+                    } else {
+                        printf("Game %d: Lost\n", i + 1);
+                    }
+                }
+            }
+
             break;
         } else {
             printf("Invalid choice.\n");
